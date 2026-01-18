@@ -17,6 +17,10 @@ import HrmManagerDashboard from "./pages/ProjectManager/hrmDashboardManager";
 import MainDashboard from "./pages/MainManager/mainDashboard";
 import { AuthProvider } from "./pages/AuthContext";
 import AssignmentDashboard from "./pages/MainManager/EmployeeAssignment";
+import Leaves from "./pages/Leaves";
+import CompanyUpdates from "./pages/CompanyUpdates";
+import Overtime from "./pages/Overtime";
+import Bonuses from "./pages/Bonuses";
 
 const queryClient = new QueryClient();
 
@@ -43,6 +47,10 @@ const App = () => (
             <Route path="/project_manager/employee-assignment" element={<AssignmentDashboard />} />
             <Route path="/timesheet" element={<EmployeeTaskTimeline />} />
             <Route path="/operator/hrm" element={<HrmDashboard />} />
+            <Route path="/leaves" element={<Leaves />} />
+            <Route path="/company-updates" element={<CompanyUpdates />} />
+            <Route path="/overtime" element={<Overtime />} />
+            <Route path="/bonuses" element={<Bonuses />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

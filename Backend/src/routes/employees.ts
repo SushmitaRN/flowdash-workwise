@@ -54,6 +54,7 @@ router.get(
 
       const formattedEmployees = employees.map((emp) => ({
         id: emp.id,
+        userId: emp.userId,
         name: emp.name,
         role: emp.roleTitle,
         email: emp.user.email,

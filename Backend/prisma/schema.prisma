@@ -11,7 +11,6 @@ generator client {
 datasource db {
   provider  = "postgresql"
   url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
 }
 
 enum Role {
@@ -51,6 +50,18 @@ model User {
 
   ExternalIdentity ExternalIdentity[]
   taskWorkLogs     TaskWorkLog[]
+
+  LeaveRequests LeaveRequest[]
+  ApprovedLeaves LeaveRequest[] @relation("LeaveApprover")
+
+  announcements Announcement[]
+  feedback      Feedback[]
+  
+  overtimeRequests OvertimeRequest[]
+  ApprovedOvertime OvertimeRequest[] @relation("OvertimeApprover")
+  
+  bonuses          Bonus[]
+  approvedBonuses  Bonus[]           @relation("BonusApprover")
 }
 
 model Employee {
@@ -141,4 +152,117 @@ model ExternalIdentity {
   userId    String?
   user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
+}
+
+model LeaveRequest {
+  id        String      @id @default(cuid())
+  startDate DateTime
+  endDate   DateTime
+  reason    String
+  status    LeaveStatus @default(PENDING) 
+  type      LeaveType
+  
+  userId    String
+  user      User        @relation(fields: [userId], references: [id])
+  
+  approverId String?
+  approver  User?       @relation("LeaveApprover", fields: [approverId], references: [id])
+  
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum LeaveType {
+  SICK
+  CASUAL
+  EARNED
+  UNPAID
+}
+
+model Announcement {
+  id        String   @id @default(cuid())
+  title     String
+  message   String
+  isPinned  Boolean  @default(false)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  targetAudience String @default("ALL")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([authorId])
+}
+
+model Feedback {
+  id          String   @id @default(cuid())
+  message     String
+  isAnonymous Boolean  @default(false)
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+}
+
+model OvertimeRequest {
+  id           String    @id @default(cuid())
+  date         DateTime
+  hours        Float
+  reason       String
+  status       LeaveStatus @default(PENDING)
+  
+  userId       String
+  user         User      @relation(fields: [userId], references: [id])
+  
+  approverId   String?
+  approver     User?     @relation("OvertimeApprover", fields: [approverId], references: [id])
+  
+  approvalDate DateTime?
+  remarks      String?
+
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([userId, date])
+  @@index([userId])
+  @@index([status])
+}
+
+enum BonusType {
+  PERFORMANCE
+  FESTIVAL
+  SPOT
+  CUSTOM
+}
+
+enum BonusStatus {
+  PENDING
+  APPROVED
+}
+
+model Bonus {
+  id          String      @id @default(cuid())
+  amount      Float
+  reason      String
+  period      DateTime
+  type        BonusType
+  status      BonusStatus @default(PENDING)
+  
+  userId      String
+  user        User        @relation(fields: [userId], references: [id])
+  
+  approverId  String?
+  approver    User?       @relation("BonusApprover", fields: [approverId], references: [id])
+  
+  approvedAt  DateTime?
+
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([userId])
+  @@index([status])
 }
